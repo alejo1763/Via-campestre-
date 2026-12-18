@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vía Campestre | Café, Repostería y Productos Olanchanos</title>
+  <style>
+    :root {
+      --bg: #18110d;
+      --surface: #241913;
+      --surface-2: #31231b;
+      --cream: #faf4ec;
+      --muted: #d6c3b3;
+      --brown: #4a2a18;
+      --gold: #d9a05b;
+      --open: #34d399;
+      --closed: #f87171;
+      --border: rgba(250, 244, 236, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--cream);
+      line-height: 1.55;
+      padding-bottom: 92px;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    /* PANTALLA DE INICIO / IDIOMA */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(217, 160, 91, 0.12), transparent 55%),
+        #120c09;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-crop {
+      position: relative;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #3d2114;
+      border: 3px solid var(--gold);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .logo-crop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.18);
+      display: block;
+    }
+
+    .splash-logo {
+      width: 178px;
+      height: 178px;
+      margin-bottom: 18px;
+    }
+
+    .splash-title {
+      font-family: Georgia, serif;
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .splash-sub {
+      color: var(--gold);
+      font-size: 0.84rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .splash-box {
+      background: var(--surface);
+      border: 1px solid rgba(217, 160, 91, 0.55);
+      border-radius: 20px;
+      padding: 22px 24px;
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .splash-box p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .splash-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--cream);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .splash-btn:hover {
+      background: var(--gold);
+      color: #18110d;
+      transform: translateY(-1px);
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(24, 17, 13, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--cream);
+    }
+
+    .nav-logo {
+      width: 48px;
+      height: 48px;
+      border-width: 2px;
+      box-shadow: none;
+    }
+
+    .brand-meta strong {
+      font-family: Georgia, serif;
+      font-size: 1.1rem;
+      display: block;
+    }
+
+    .brand-meta span {
+      font-size: 0.74rem;
+      color: var(--gold);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--cream);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--gold);
+      color: #18110d;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #1b110b;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-2);
+    }
+
+    /* STATUS BANNER */
+    .status-banner {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .status-pill.is-open {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--open);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .status-pill.is-closed {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--closed);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* HERO */
+    .hero {
+      max-width: 1180px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .hero-card {
+      background:
+        linear-gradient(95deg, rgba(24, 17, 13, 0.95) 42%, rgba(24, 17, 13, 0.62) 100%),
+        url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80") center/cover no-repeat;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 46px 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      background: rgba(217, 160, 91, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(217, 160, 91, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 56ch;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-logo-box {
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-logo {
+      width: 184px;
+      height: 184px;
+    }
+
+    /* MAIN */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 20px;
+      display: grid;
+      gap: 54px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-space-between: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: Georgia, serif;
+      font-size: 1.75rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* TABS & GRID */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--gold);
+      color: #1b110b;
+      border-color: var(--gold);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-price {
+      color: var(--gold);
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.84rem;
+      flex: 1;
+    }
+
+    .card-select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: rgba(217, 160, 91, 0.16);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .add-btn:hover {
+      background: var(--gold);
+      color: #1b110b;
+    }
+
+    /* RESERVATIONS */
+    .reservation-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .extras-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .extra-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .extra-chip input {
+      accent-color: var(--gold);
+    }
+
+    /* INFO */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .info-panel h3 {
+      color: var(--gold);
+      font-family: Georgia, serif;
+    }
+
+    .info-panel p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* FLOATING BAR & CART */
+    .floating-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 720px;
+      background: #2b1d15;
+      border: 1px solid rgba(217, 160, 91, 0.55);
+      border-radius: 999px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      z-index: 50;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+
+    .cart-drawer.open {
+      display: flex;
+    }
+
+    .cart-panel {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      height: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .cart-item {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    /* FOOTER & MODAL */
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .policy-btn {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 540px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- PANTALLA DE PRESENTACIÓN / IDIOMA -->
+  <section class="splash-screen" id="splashScreen" aria-label="Bienvenida">
+    <div class="logo-crop splash-logo">
+      <img src="./IMG_2057.webp" alt="Logotipo Vía Campestre" />
+    </div>
+    <h1 class="splash-title">Vía Campestre</h1>
+    <p class="splash-sub" data-i18n="splashSub">Es un espacio donde el café se encuentra con lo nuestro</p>
+    <div class="splash-box">
+      <p>Seleccione su idioma / Select your language</p>
+      <button type="button" class="splash-btn" onclick="enterSite('es')">🇪🇸 Español — Entrar</button>
+      <button type="button" class="splash-btn" onclick="enterSite('en')">🇺🇸 English — Enter</button>
+    </div>
+  </section>
+
+  <header>
+    <div class="nav">
+      <a href="#inicio" class="brand">
+        <div class="logo-crop nav-logo">
+          <img src="./IMG_2057.webp" alt="Logo Vía Campestre" />
+        </div>
+        <div class="brand-meta">
+          <strong>Vía Campestre</strong>
+          <span data-i18n="navTag">Es un espacio donde el café se encuentra con lo nuestro</span>
+        </div>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#menu" data-i18n="navMenu">Menú</a>
+          <a href="#olanchanos" data-i18n="navOlancho">Productos Olanchanos</a>
+          <a href="#reservaciones" data-i18n="navReserve">Reservaciones</a>
+          <a href="#ubicacion" data-i18n="navLocation">Ubicación</a>
+        </nav>
+        <div class="lang-switch" role="group">
+          <button type="button" class="lang-btn active" id="langEsBtn" onclick="setLanguage('es')">ES</button>
+          <button type="button" class="lang-btn" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+        </div>
+        <a href="https://wa.me/50488983839" target="_blank" rel="noopener" class="btn">WhatsApp: 8898-3839</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- INDICADOR DE HORARIO / ABIERTO O CERRADO -->
+  <div class="status-banner">
+    <div class="status-bar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="status-pill" id="openStatusPill">
+          <span class="status-dot"></span>
+          <span id="openStatusText">Verificando horario...</span>
+        </span>
+        <span style="color:var(--muted);" id="openStatusDetail">Lun–Sáb 7:00 AM – 7:00 PM · Dom Cerrado</span>
+      </div>
+      <a href="#reservaciones" style="color:var(--gold); font-weight:700; text-decoration:none; font-size:0.86rem;" data-i18n="bannerReserveLink">
+        Reservar por WhatsApp →
+      </a>
+    </div>
+  </div>
+
+  <section class="hero" id="inicio">
+    <div class="hero-card">
+      <div>
+        <span class="pill" data-i18n="heroPill">Autoservicio • Calle Principal Loarque</span>
+        <h1 data-i18n="heroTitle">Es un espacio donde el café se encuentra con lo nuestro</h1>
+        <p data-i18n="heroDesc">
+          Trayendo un pedacito de nuestras raíces a la ciudad. Autoservicio, cafetería y tienda de productos olanchanos: lácteos, carnes, repostería y antojitos en Tegucigalpa.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#menu" class="btn" data-i18n="ctaMenu">Ver menú</a>
+          <a href="#reservaciones" class="btn btn-outline" data-i18n="ctaReserve">Hacer reservación</a>
+        </div>
+      </div>
+      <div class="hero-logo-box">
+        <div class="logo-crop hero-logo">
+          <img src="./IMG_2057.webp" alt="Vía Campestre" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- MENÚ -->
+    <section id="menu">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="menuTitle">Nuestro Menú</h2>
+          <p data-i18n="menuSub">Deléitalos todo el día, repostería artesanal, bebidas calientes, frías y granitas.</p>
+        </div>
+      </div>
+      <div class="filters" id="menuFilters"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- PRODUCTOS OLANCHANOS -->
+    <section id="olanchanos">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="olanchoTitle">Productos Olanchanos</h2>
+          <p data-i18n="olanchoSub">Esenciales, lácteos, carnes y chorizos con el sabor auténtico de Olancho.</p>
+        </div>
+      </div>
+      <div class="filters" id="olanchoFilters"></div>
+      <div class="menu-grid" id="olanchoGrid"></div>
+    </section>
+
+    <!-- RESERVACIONES POR WHATSAPP -->
+    <section id="reservaciones">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="reserveTitle">Reservaciones por WhatsApp</h2>
+          <p data-i18n="reserveSub">Elige fecha, rango de hora, estilo de ocasión y cualquier producto o detalle extra para enviar directo a WhatsApp.</p>
+        </div>
+      </div>
+
+      <form class="reservation-card" id="reservationForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="resName" data-i18n="resNameLbl">Nombre completo</label>
+            <input type="text" id="resName" required placeholder="Ej. Andrea Hernández" />
+          </div>
+          <div class="field">
+            <label for="resPhone" data-i18n="resPhoneLbl">Teléfono / WhatsApp</label>
+            <input type="tel" id="resPhone" required placeholder="Ej. 8898-3839" />
+          </div>
+          <div class="field">
+            <label for="resDate" data-i18n="resDateLbl">Fecha de reservación</label>
+            <input type="date" id="resDate" required />
+          </div>
+          <div class="field">
+            <label for="resGuests" data-i18n="resGuestsLbl">Personas</label>
+            <input type="number" id="resGuests" min="1" max="80" value="4" required />
+          </div>
+          <div class="field">
+            <label for="resFrom" data-i18n="resFromLbl">Hora de inicio (de qué hora)</label>
+            <input type="time" id="resFrom" value="09:00" min="07:00" max="19:00" required />
+          </div>
+          <div class="field">
+            <label for="resTo" data-i18n="resToLbl">Hora de cierre (a qué hora)</label>
+            <input type="time" id="resTo" value="11:00" min="07:00" max="19:00" required />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="resOccasion" data-i18n="resOccasionLbl">Estilo / Motivo de reservación</label>
+            <select id="resOccasion">
+              <option value="Cumpleaños casual / familiar">Cumpleaños casual / familiar</option>
+              <option value="Cumpleaños temático / decoración">Cumpleaños temático / decoración</option>
+              <option value="Desayuno en grupo">Desayuno en grupo</option>
+              <option value="Reunión de café / trabajo">Reunión de café / trabajo</option>
+              <option value="Mesa regular">Mesa regular</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="resCustomItem" data-i18n="resCustomLbl">Otro producto o petición especial</label>
+            <input type="text" id="resCustomItem" placeholder="Ej. Bandeja extra de semitas, vela, mesa cerca de la ventana..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="resExtrasLbl">Elementos o productos para agregar a la reservación</label>
+          <div class="extras-grid" id="resExtrasGrid">
+            <label class="extra-chip"><input type="checkbox" value="Café / Pinol para la mesa" /> Café / Pinol para la mesa</label>
+            <label class="extra-chip"><input type="checkbox" value="Bandeja de repostería variada" /> Bandeja de repostería variada</label>
+            <label class="extra-chip"><input type="checkbox" value="Desayunos típicos listos" /> Desayunos típicos listos</label>
+            <label class="extra-chip"><input type="checkbox" value="Detalle / estilo cumpleaños" /> Detalle / estilo cumpleaños</label>
+            <label class="extra-chip"><input type="checkbox" value="Tabla de productos olanchanos" /> Tabla de productos olanchanos</label>
+            <label class="extra-chip"><input type="checkbox" value="Granitas / bebidas frías" /> Granitas / bebidas frías</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="resNotes" data-i18n="resNotesLbl">Comentario adicional</label>
+          <textarea id="resNotes" rows="3" placeholder="Escribe cualquier comentario, alergia, preferencia de estilo o entrega..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+          <button type="submit" class="btn" data-i18n="resSubmitBtn">Enviar reservación por WhatsApp</button>
+          <span style="font-size:0.84rem; color:var(--muted);" id="resCartHint"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- UBICACIÓN -->
+    <section id="ubicacion">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="locTitle">Ubicación y Atención</h2>
+          <p data-i18n="locSub">Visítanos en Loarque o realiza tu pedido directo por WhatsApp.</p>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-panel">
+          <h3 data-i18n="addrTitle">Dirección</h3>
+          <p data-i18n="addrDesc">Calle principal Loarque, 11101, Tegucigalpa, Francisco Morazán, Honduras.</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=V%C3%ADa+Campestre+Loarque+Tegucigalpa+Honduras"
+             target="_blank" rel="noopener" class="btn btn-outline" style="width:fit-content;" data-i18n="mapsBtn">
+            Ver en Google Maps
+          </a>
+        </div>
+        <div class="info-panel">
+          <h3 data-i18n="hoursTitle">Horario</h3>
+          <p data-i18n="hoursDesc">Lunes a Sábado: 7:00 AM – 7:00 PM · Domingo: Cerrado</p>
+        </div>
+        <div class="info-panel">
+          <h3 data-i18n="contactTitle">Contacto Directo</h3>
+          <p>WhatsApp / Tel: <strong>+504 8898-3839</strong><br />Instagram: @viacampestre_</p>
+          <a href="https://wa.me/50488983839" target="_blank" rel="noopener" class="btn" style="width:fit-content;" data-i18n="waBtn">
+            Escribir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA FLOTANTE -->
+  <div class="floating-bar">
+    <div>
+      <strong id="barCount">0 artículos</strong>
+      <div style="font-size:0.84rem; color:var(--gold);">
+        <span data-i18n="subtotalLabel">Subtotal (artículos con precio):</span> L <span id="barTotal">0.00</span>
+      </div>
+    </div>
+    <button type="button" class="btn" id="openCartBtn" data-i18n="viewOrder">Ver pedido</button>
+  </div>
+
+  <!-- CARRITO -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-panel">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 data-i18n="drawerTitle">Tu Pedido</h3>
+          <button type="button" class="btn btn-outline" id="closeCartBtn" style="padding:6px 12px;" data-i18n="closeBtn">Cerrar</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:grid; gap:10px;">
+        <textarea id="orderNotes" rows="2" placeholder="Notas extra (ej. hora de retiro, dudas, etc.)"
+          style="width:100%; background:var(--bg); color:var(--cream); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:0.85rem;"></textarea>
+        <div style="display:flex; justify-content:space-between; font-weight:800;">
+          <span data-i18n="drawerSubtotal">Subtotal (precios definidos):</span>
+          <span style="color:var(--gold);">L <span id="drawerTotal">0.00</span></span>
+        </div>
+        <button type="button" class="btn" id="sendWaBtn" style="width:100%;" data-i18n="sendWa">Enviar pedido por WhatsApp</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer>
+    <div><strong>Vía Campestre</strong> • Loarque, Tegucigalpa • AF WEBSITES</div>
+    <button type="button" class="policy-btn" id="openPolicyBtn" data-i18n="policyBtn">Políticas y Pagos Seguros</button>
+  </footer>
+
+  <!-- MODAL POLÍTICAS AF WEBSITES -->
+  <div class="modal-backdrop" id="policyModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 data-i18n="policyTitle">Políticas y Pagos Seguros — AF WEBSITES</h3>
+        <button type="button" class="btn btn-outline" id="closePolicyBtn" style="padding:4px 12px;" data-i18n="closeBtn">Cerrar</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted);" data-i18n="policy1">
+        Canales oficiales de pago: Los pagos de diseño, desarrollo o mantenimiento se coordinan únicamente mediante transferencia bancaria o depósito a cuentas oficiales confirmadas por escrito con AF WEBSITES. No se solicitan pagos mediante enlaces externos dudosos ni terceros no autorizados.
+      </p>
+      <p style="font-size:0.88rem; color:var(--muted);" data-i18n="policy2">
+        Alcance y privacidad: Los datos enviados en pedidos se utilizan únicamente para atender la consulta del cliente y los contenidos del negocio pertenecen a Vía Campestre.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "50488983839";
+    let currentLang = "es";
+
+    const I18N = {
+      es: {
+        splashSub: "Es un espacio donde el café se encuentra con lo nuestro",
+        navTag: "Es un espacio donde el café se encuentra con lo nuestro",
+        navMenu: "Menú",
+        navOlancho: "Productos Olanchanos",
+        navReserve: "Reservaciones",
+        navLocation: "Ubicación",
+        bannerReserveLink: "Reservar por WhatsApp →",
+        openNow: "Abierto ahora",
+        closedNow: "Cerrado en este momento",
+        hoursLine: "Lun–Sáb 7:00 AM – 7:00 PM · Dom Cerrado",
+        heroPill: "Autoservicio • Calle Principal Loarque",
+        heroTitle: "Es un espacio donde el café se encuentra con lo nuestro",
+        heroDesc: "Trayendo un pedacito de nuestras raíces a la ciudad. Autoservicio, cafetería y tienda de productos olanchanos: lácteos, carnes, repostería y antojitos en Tegucigalpa.",
+        ctaMenu: "Ver menú",
+        ctaReserve: "Hacer reservación",
+        menuTitle: "Nuestro Menú",
+        menuSub: "Deléitalos todo el día, repostería artesanal, bebidas calientes, frías y granitas.",
+        olanchoTitle: "Productos Olanchanos",
+        olanchoSub: "Esenciales, lácteos, carnes y chorizos con el sabor auténtico de Olancho.",
+        reserveTitle: "Reservaciones por WhatsApp",
+        reserveSub: "Elige fecha, rango de hora, estilo de ocasión y cualquier producto o detalle extra para enviar directo a WhatsApp.",
+        resNameLbl: "Nombre completo",
+        resPhoneLbl: "Teléfono / WhatsApp",
+        resDateLbl: "Fecha de reservación",
+        resGuestsLbl: "Personas",
+        resFromLbl: "Hora de inicio (de qué hora)",
+        resToLbl: "Hora de cierre (a qué hora)",
+        resOccasionLbl: "Estilo / Motivo de reservación",
+        resCustomLbl: "Otro producto o petición especial",
+        resExtrasLbl: "Elementos o productos para agregar a la reservación",
+        resNotesLbl: "Comentario adicional",
+        resSubmitBtn: "Enviar reservación por WhatsApp",
+        locTitle: "Ubicación y Atención",
+        locSub: "Visítanos en Loarque o realiza tu pedido directo por WhatsApp.",
+        addrTitle: "Dirección",
+        addrDesc: "Calle principal Loarque, 11101, Tegucigalpa, Francisco Morazán, Honduras.",
+        mapsBtn: "Ver en Google Maps",
+        hoursTitle: "Horario",
+        hoursDesc: "Lunes a Sábado: 7:00 AM – 7:00 PM · Domingo: Cerrado",
+        contactTitle: "Contacto Directo",
+        waBtn: "Escribir por WhatsApp",
+        subtotalLabel: "Subtotal (artículos con precio):",
+        viewOrder: "Ver pedido",
+        drawerTitle: "Tu Pedido",
+        closeBtn: "Cerrar",
+        drawerSubtotal: "Subtotal (precios definidos):",
+        sendWa: "Enviar pedido por WhatsApp",
+        policyBtn: "Políticas y Pagos Seguros",
+        policyTitle: "Políticas y Pagos Seguros — AF WEBSITES",
+        policy1: "Canales oficiales de pago: Los pagos de diseño, desarrollo o mantenimiento se coordinan únicamente mediante transferencia bancaria o depósito a cuentas oficiales confirmadas por escrito con AF WEBSITES. No se solicitan pagos mediante enlaces externos dudosos ni terceros no autorizados.",
+        policy2: "Alcance y privacidad: Los datos enviados en pedidos se utilizan únicamente para atender la consulta del cliente y los contenidos del negocio pertenecen a Vía Campestre.",
+        addBtn: "+ Agregar al pedido",
+        all: "Todos",
+        consult: "Consultar",
+        quote: "A cotizar",
+        emptyCart: "Tu pedido está vacío."
+      },
+      en: {
+        splashSub: "Where coffee meets our roots",
+        navTag: "Where coffee meets our roots",
+        navMenu: "Menu",
+        navOlancho: "Olancho Products",
+        navReserve: "Reservations",
+        navLocation: "Location",
+        bannerReserveLink: "Book via WhatsApp →",
+        openNow: "Open now",
+        closedNow: "Closed right now",
+        hoursLine: "Mon–Sat 7:00 AM – 7:00 PM · Sun Closed",
+        heroPill: "Drive-Thru / Self-Service • Main Rd. Loarque",
+        heroTitle: "Where coffee meets our roots",
+        heroDesc: "Bringing a piece of our roots to the city. Drive-thru café and shop featuring specialty Olancho products: dairy, meats, pastries, and traditional bites in Tegucigalpa.",
+        ctaMenu: "View Menu",
+        ctaReserve: "Book a Table",
+        menuTitle: "Our Menu",
+        menuSub: "All-day breakfast, artisan bakery, hot & iced drinks, and granitas.",
+        olanchoTitle: "Olancho Products",
+        olanchoSub: "Staples, dairy, meats, and sausages straight from Olancho tradition.",
+        reserveTitle: "WhatsApp Reservations",
+        reserveSub: "Pick date, time range, occasion style, and extra items to send straight to WhatsApp.",
+        resNameLbl: "Full name",
+        resPhoneLbl: "Phone / WhatsApp",
+        resDateLbl: "Reservation date",
+        resGuestsLbl: "Guests",
+        resFromLbl: "Start time (from)",
+        resToLbl: "End time (to)",
+        resOccasionLbl: "Style / Occasion",
+        resCustomLbl: "Other item or special request",
+        resExtrasLbl: "Items or add-ons for your reservation",
+        resNotesLbl: "Additional comment",
+        resSubmitBtn: "Send Reservation via WhatsApp",
+        locTitle: "Location & Hours",
+        locSub: "Visit us in Loarque or place your order directly via WhatsApp.",
+        addrTitle: "Address",
+        addrDesc: "Calle principal Loarque, 11101, Tegucigalpa, Francisco Morazán, Honduras.",
+        mapsBtn: "Open in Google Maps",
+        hoursTitle: "Hours",
+        hoursDesc: "Monday to Saturday: 7:00 AM – 7:00 PM · Sunday: Closed",
+        contactTitle: "Direct Contact",
+        waBtn: "Message on WhatsApp",
+        subtotalLabel: "Subtotal (priced items):",
+        viewOrder: "View Order",
+        drawerTitle: "Your Order",
+        closeBtn: "Close",
+        drawerSubtotal: "Subtotal (priced items):",
+        sendWa: "Send Order via WhatsApp",
+        policyBtn: "Policies & Safe Payments",
+        policyTitle: "Policies & Safe Payments — AF WEBSITES",
+        policy1: "Official payment channels: Design, development, or maintenance payments are coordinated solely via bank transfer or deposit to official accounts confirmed in writing by AF WEBSITES. No payments are requested through suspicious links or unauthorized third parties.",
+        policy2: "Scope & privacy: Order details are used strictly to assist your request, and all business content belongs to Vía Campestre.",
+        addBtn: "+ Add to Order",
+        all: "All",
+        consult: "Ask",
+        quote: "To quote",
+        emptyCart: "Your order is empty."
+      }
+    };
+
+    const IMG = {
+      food: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=70",
+      breakfast: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=70",
+      bakery: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=70",
+      coffee: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=70",
+      cold: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=70",
+      dairy: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=70",
+      meat: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=600&q=70",
+      pantry: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=70"
+    };
+
+    const MENU_ITEMS = [
+      { id: "m1", cat: "Deléitalos todo el día", name: "Baleada", desc: "Frijoles refritos, huevo, aguacate, chorizo suelto, mantequilla, queso.", price: null, img: IMG.food },
+      { id: "m2", cat: "Deléitalos todo el día", name: "Burritas", desc: "Frijoles refritos, huevo, plátano, queso, carne.", price: null, img: IMG.food },
+      { id: "m3", cat: "Deléitalos todo el día", name: "Pan con frijoles", desc: "Frijoles refritos, mantequilla, queso.", price: null, img: IMG.breakfast },
+      { id: "m4", cat: "Deléitalos todo el día", name: "Desayuno típico", desc: "Frijoles refritos, huevo, plátano, aguacate, chorizo suelto o BBQ, queso, mantequilla, tortillas de maíz.", price: null, img: IMG.breakfast },
+      { id: "m5", cat: "Deléitalos todo el día", name: "Catrachitas (orden de 3)", desc: "Tortilla de maíz, frijoles refritos, queso, chorizo.", price: null, img: IMG.food },
+      { id: "m6", cat: "Deléitalos todo el día", name: "Tortillas con quesillo (orden de 3)", desc: "Tortilla de maíz, quesillo, pollo, salsa roja.", price: null, img: IMG.food },
+      { id: "m7", cat: "Deléitalos todo el día", name: "Huevos rancheros", desc: "Huevos fritos con salsa roja, tortilla de maíz, aguacate, mantequilla.", price: null, img: IMG.breakfast },
+      { id: "m8", cat: "Deléitalos todo el día", name: "Panqueques", desc: "Acompañados de mantequilla y miel de abeja.", price: null, img: IMG.breakfast },
+      { id: "m9", cat: "Deléitalos todo el día", name: "Chilaquiles", desc: "Pollo, chimol, salsa roja, salsa blanca.", price: null, img: IMG.food },
+      { id: "m10", cat: "Deléitalos todo el día", name: "Baguette campestre", desc: "Carne, tomate, cebolla caramelizada, salsa roja, salsa blanca, baguette ajo perejil.", price: null, img: IMG.food },
+
+      { id: "r1", cat: "Repostería", name: "Semita de Yema", desc: "Dulce tradicional.", price: null, img: IMG.bakery },
+      { id: "r2", cat: "Repostería", name: "Marquesote", desc: "Dulce tradicional.", price: null, img: IMG.bakery },
+      { id: "r3", cat: "Repostería", name: "Galleta de Chocolate", desc: "Dulce con chispas de chocolate.", price: null, img: IMG.bakery },
+      { id: "r4", cat: "Repostería", name: "Quequito de Vainilla", desc: "Dulce.", price: null, img: IMG.bakery },
+      { id: "r5", cat: "Repostería", name: "Pastelito de Piña", desc: "Dulce.", price: null, img: IMG.bakery },
+      { id: "r6", cat: "Repostería", name: "Pastelito de Guayaba", desc: "Dulce.", price: null, img: IMG.bakery },
+      { id: "r7", cat: "Repostería", name: "Magdalena de Almendra", desc: "Dulce.", price: null, img: IMG.bakery },
+      { id: "r8", cat: "Repostería", name: "Empanada de Pollo", desc: "Salado.", price: null, img: IMG.bakery },
+      { id: "r9", cat: "Repostería", name: "Empanada de Pizza", desc: "Salado.", price: null, img: IMG.bakery },
+      { id: "r10", cat: "Repostería", name: "Empanada de Res", desc: "Salado.", price: null, img: IMG.bakery },
+
+      { id: "b1", cat: "Bebidas", name: "Pinol", desc: "Caliente o frío.", price: 60, options: [{ label: "Caliente Pequeño — L 60", price: 60 }, { label: "Frío Grande — L 70", price: 70 }], img: IMG.coffee },
+      { id: "b2", cat: "Bebidas", name: "Capuccino Banano", desc: "Caliente.", price: 55, options: [{ label: "Caliente Pequeño — L 55", price: 55 }, { label: "Caliente Grande — L 65", price: 65 }], img: IMG.coffee },
+      { id: "b3", cat: "Bebidas", name: "Mocca Campestre", desc: "Caliente o frío.", price: 65, options: [{ label: "Caliente Pequeño — L 65", price: 65 }, { label: "Caliente Grande — L 75", price: 75 }, { label: "Frío Grande — L 85", price: 85 }], img: IMG.coffee },
+      { id: "b4", cat: "Bebidas", name: "Chai", desc: "Caliente o frío.", price: 75, options: [{ label: "Caliente Pequeño — L 75", price: 75 }, { label: "Frío Grande — L 85", price: 85 }], img: IMG.coffee },
+      { id: "b5", cat: "Bebidas", name: "Chocolate", desc: "Caliente pequeño.", price: 79, img: IMG.coffee },
+      { id: "b6", cat: "Bebidas", name: "Americano", desc: "Caliente o frío.", price: 42, options: [{ label: "Caliente Pequeño — L 42", price: 42 }, { label: "Caliente Grande — L 52", price: 52 }, { label: "Frío Grande — L 55", price: 55 }], img: IMG.coffee },
+      { id: "b7", cat: "Bebidas", name: "Capuccino", desc: "Caliente.", price: 52, options: [{ label: "Caliente Pequeño — L 52", price: 52 }, { label: "Caliente Grande — L 62", price: 62 }], img: IMG.coffee },
+      { id: "b8", cat: "Bebidas", name: "Latte", desc: "Caliente o frío.", price: 52, options: [{ label: "Caliente Pequeño — L 52", price: 52 }, { label: "Caliente Grande — L 62", price: 62 }, { label: "Frío Grande — L 65", price: 65 }], img: IMG.coffee },
+      { id: "b9", cat: "Bebidas", name: "Té Limón Jengibre", desc: "Tés.", price: 52, img: IMG.cold },
+      { id: "b10", cat: "Bebidas", name: "Té Manzanilla", desc: "Tés.", price: 52, img: IMG.cold },
+      { id: "b11", cat: "Bebidas", name: "Té Frambuesa", desc: "Tés.", price: 52, img: IMG.cold },
+      { id: "b12", cat: "Bebidas", name: "Horchata Fría", desc: "Especiales.", price: 70, img: IMG.cold },
+      { id: "b13", cat: "Bebidas", name: "Pinol Frío", desc: "Especiales.", price: 70, img: IMG.cold },
+      { id: "b14", cat: "Bebidas", name: "Latte Banano", desc: "Especiales.", price: 70, img: IMG.cold },
+      { id: "b15", cat: "Bebidas", name: "Granita de Maracuyá", desc: "Granitas.", price: 65, img: IMG.cold },
+      { id: "b16", cat: "Bebidas", name: "Oreo Supreme", desc: "Granitas.", price: 85, img: IMG.cold },
+      { id: "b17", cat: "Bebidas", name: "Granita de Café", desc: "Granitas.", price: 59, img: IMG.cold }
+    ];
+
+    const OLANCHO_ITEMS = [
+      { id: "d1", cat: "Esenciales", name: "Hojaldras", price: null, img: IMG.pantry },
+      { id: "d2", cat: "Esenciales", name: "Rosquillas", price: null, img: IMG.pantry },
+      { id: "d3", cat: "Esenciales", name: "Pinol", price: null, img: IMG.pantry },
+      { id: "d4", cat: "Esenciales", name: "Tajadas", price: null, img: IMG.pantry },
+      { id: "d5", cat: "Esenciales", name: "Huevos", price: null, img: IMG.pantry },
+      { id: "d6", cat: "Esenciales", name: "Miel", price: null, img: IMG.pantry },
+      { id: "d7", cat: "Esenciales", name: "Encurtidos", price: null, img: IMG.pantry },
+      { id: "d8", cat: "Esenciales", name: "Arroz de maíz", price: null, img: IMG.pantry },
+      { id: "l1", cat: "Lácteos", name: "Queso", price: 82, img: IMG.dairy },
+      { id: "l2", cat: "Lácteos", name: "Quesillo", price: 63, img: IMG.dairy },
+      { id: "l3", cat: "Lácteos", name: "Mantequilla", price: 62, img: IMG.dairy },
+      { id: "l4", cat: "Lácteos", name: "Cuajada", price: 70, img: IMG.dairy },
+      { id: "c1", cat: "Carnes", name: "Carne Salada Seca (Res)", price: 131, img: IMG.meat },
+      { id: "c2", cat: "Carnes", name: "Asar Res Especial", price: 114, img: IMG.meat },
+      { id: "c3", cat: "Carnes", name: "Asar Res Condim.", price: 114, img: IMG.meat },
+      { id: "c4", cat: "Carnes", name: "Asar Cerdo", price: 90, img: IMG.meat },
+      { id: "c5", cat: "Carnes", name: "Asar Cerdo Condim.", price: 91, img: IMG.meat },
+      { id: "c6", cat: "Carnes", name: "Chuleta Ahumada", price: 82, img: IMG.meat },
+      { id: "c7", cat: "Carnes", name: "Churrasco", price: 170, img: IMG.meat },
+      { id: "ch1", cat: "Chorizos", name: "Chorizo Suelto", price: 82, img: IMG.meat },
+      { id: "ch2", cat: "Chorizos", name: "Chorizo Tripa", price: 89, img: IMG.meat },
+      { id: "ch3", cat: "Chorizos", name: "Chorizo Ahumado", price: 75, img: IMG.meat },
+      { id: "ch4", cat: "Chorizos", name: "Chorizo de la Abuela", price: 110, img: IMG.meat }
+    ];
+
+    let activeMenuCat = "Todos";
+    let activeOlanchoCat = "Todos";
+    let cart = [];
+
+    function updateOpenStatus() {
+      const now = new Date();
+      const day = now.getDay();
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      const isOpen = day >= 1 && day <= 6 && minutes >= 7 * 60 && minutes < 19 * 60;
+
+      const pill = document.getElementById("openStatusPill");
+      const text = document.getElementById("openStatusText");
+      const detail = document.getElementById("openStatusDetail");
+      const dict = I18N[currentLang];
+
+      pill.classList.toggle("is-open", isOpen);
+      pill.classList.toggle("is-closed", !isOpen);
+      text.textContent = isOpen ? dict.openNow : dict.closedNow;
+      detail.textContent = dict.hoursLine;
+    }
+
+    function enterSite(lang) {
+      setLanguage(lang);
+      document.getElementById("splashScreen").classList.add("hidden");
+      document.body.classList.remove("locked");
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("langEsBtn").classList.toggle("active", lang === "es");
+      document.getElementById("langEnBtn").classList.toggle("active", lang === "en");
+
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      updateOpenStatus();
+      renderMenu();
+      renderOlancho();
+      renderCart();
+      updateResCartHint();
+    }
+
+    function renderFilters(containerId, items, activeCat, onSelect) {
+      const dict = I18N[currentLang];
+      const cats = ["Todos", ...new Set(items.map(i => i.cat))];
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      cats.forEach(c => {
+        const b = document.createElement("button");
+        b.className = `filter-btn ${activeCat === c ? "active" : ""}`;
+        b.textContent = c === "Todos" ? dict.all : c;
+        b.onclick = () => onSelect(c);
+        el.appendChild(b);
+      });
+    }
+
+    function renderMenu() {
+      const dict = I18N[currentLang];
+      renderFilters("menuFilters", MENU_ITEMS, activeMenuCat, (c) => {
+        activeMenuCat = c;
+        renderMenu();
+      });
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+      const list = activeMenuCat === "Todos" ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === activeMenuCat);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const optHtml = item.options
+          ? `<select class="card-select" id="sel-${item.id}">${item.options.map(o => `<option value="${o.price}" data-label="${o.label}">${o.label}</option>`).join("")}</select>`
+          : "";
+        card.innerHTML = `
+          <img class="card-img" src="${item.img}" alt="${item.name}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-title">${item.name}</span>
+              <span class="card-price">${item.price !== null ? `L ${item.price}` : dict.consult}</span>
+            </div>
+            <p class="card-desc">${item.desc}</p>
+            ${optHtml}
+            <button type="button" class="add-btn" id="btn-${item.id}">${dict.addBtn}</button>
+          </div>
+        `;
+        grid.appendChild(card);
+        card.querySelector(`#btn-${item.id}`).onclick = () => {
+          const sel = card.querySelector(`#sel-${item.id}`);
+          const variant = sel ? sel.options[sel.selectedIndex].dataset.label : "";
+          const price = sel ? Number(sel.value) : item.price;
+          addToCart(item.id, item.name, variant, price);
+        };
+      });
+    }
+
+    function renderOlancho() {
+      const dict = I18N[currentLang];
+      renderFilters("olanchoFilters", OLANCHO_ITEMS, activeOlanchoCat, (c) => {
+        activeOlanchoCat = c;
+        renderOlancho();
+      });
+      const grid = document.getElementById("olanchoGrid");
+      grid.innerHTML = "";
+      const list = activeOlanchoCat === "Todos" ? OLANCHO_ITEMS : OLANCHO_ITEMS.filter(i => i.cat === activeOlanchoCat);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img class="card-img" src="${item.img}" alt="${item.name}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-title">${item.name}</span>
+              <span class="card-price">${item.price !== null ? `L ${item.price}` : dict.consult}</span>
+            </div>
+            <p class="card-desc">${item.cat}</p>
+            <button type="button" class="add-btn" id="obtn-${item.id}">${dict.addBtn}</button>
+          </div>
+        `;
+        grid.appendChild(card);
+        card.querySelector(`#obtn-${item.id}`).onclick = () => {
+          addToCart(item.id, item.name, "", item.price);
+        };
+      });
+    }
+
+    function updateResCartHint() {
+      const hint = document.getElementById("resCartHint");
+      const qty = cart.reduce((s, i) => s + i.qty, 0);
+      if (!qty) {
+        hint.textContent = "";
+        return;
+      }
+      hint.textContent = currentLang === "es"
+        ? `También se incluirán ${qty} producto(s) de tu carrito.`
+        : `${qty} item(s) from your cart will also be included.`;
+    }
+
+    function addToCart(id, name, variant, price) {
+      const key = `${id}::${variant}`;
+      const existing = cart.find(i => i.key === key);
+      if (existing) existing.qty++;
+      else cart.push({ key, name, variant, price, qty: 1 });
+      renderCart();
+      updateResCartHint();
+    }
+
+    function renderCart() {
+      const dict = I18N[currentLang];
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = cart.reduce((s, i) => s + (i.price ? i.price * i.qty : 0), 0);
+      document.getElementById("barCount").textContent = `${totalQty} ${currentLang === "es" ? (totalQty === 1 ? "artículo" : "artículos") : (totalQty === 1 ? "item" : "items")}`;
+      document.getElementById("barTotal").textContent = totalPrice.toFixed(2);
+      document.getElementById("drawerTotal").textContent = totalPrice.toFixed(2);
+
+      const wrap = document.getElementById("cartItems");
+      if (!cart.length) {
+        wrap.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">${dict.emptyCart}</p>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      cart.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <div>
+            <strong>${item.name}</strong>
+            ${item.variant ? `<div style="font-size:0.78rem; color:var(--muted);">${item.variant}</div>` : ""}
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+          <div style="color:var(--gold); font-weight:700;">
+            ${item.price ? `L ${(item.price * item.qty).toFixed(2)}` : dict.quote}
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    window.changeQty = (idx, d) => {
+      cart[idx].qty += d;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+      updateResCartHint();
+    };
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    document.getElementById("openCartBtn").onclick = () => cartDrawer.classList.add("open");
+    document.getElementById("closeCartBtn").onclick = () => cartDrawer.classList.remove("open");
+    cartDrawer.onclick = (e) => { if (e.target === cartDrawer) cartDrawer.classList.remove("open"); };
+
+    document.getElementById("sendWaBtn").onclick = () => {
+      if (!cart.length) return;
+      const notes = document.getElementById("orderNotes").value.trim();
+      const lines = cart.map(i => `• ${i.qty}x ${i.name}${i.variant ? ` (${i.variant})` : ""}${i.price ? ` — L ${(i.price * i.qty).toFixed(2)}` : " — Cotizar"}`);
+      const total = cart.reduce((s, i) => s + (i.price ? i.price * i.qty : 0), 0);
+      const msg = [
+        "Hola Vía Campestre, me gustaría hacer el siguiente pedido / consulta:",
+        ...lines,
+        `Subtotal (artículos con precio): L ${total.toFixed(2)}`,
+        notes ? `Notas: ${notes}` : null
+      ].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    };
+
+    document.getElementById("reservationForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("resName").value.trim();
+      const phone = document.getElementById("resPhone").value.trim();
+      const date = document.getElementById("resDate").value;
+      const guests = document.getElementById("resGuests").value;
+      const from = document.getElementById("resFrom").value;
+      const to = document.getElementById("resTo").value;
+      const occasion = document.getElementById("resOccasion").value;
+      const customItem = document.getElementById("resCustomItem").value.trim();
+      const notes = document.getElementById("resNotes").value.trim();
+
+      const extras = [...document.querySelectorAll("#resExtrasGrid input:checked")].map(el => el.value);
+      const cartLines = cart.map(i => `  - ${i.qty}x ${i.name}${i.variant ? ` (${i.variant})` : ""}`);
+
+      const msg = [
+        "Hola Vía Campestre, quisiera solicitar una reservación:",
+        `• Nombre: ${name}`,
+        `• Teléfono: ${phone}`,
+        `• Fecha: ${date}`,
+        `• Horario solicitado: ${from} a ${to}`,
+        `• Personas: ${guests}`,
+        `• Estilo / Motivo: ${occasion}`,
+        extras.length ? `• Extras seleccionados: ${extras.join(", ")}` : null,
+        customItem ? `• Producto / petición extra: ${customItem}` : null,
+        cartLines.length ? `• Productos del carrito:\n${cartLines.join("\n")}` : null,
+        notes ? `• Comentario: ${notes}` : null
+      ].filter(Boolean).join("\n");
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    });
+
+    const policyModal = document.getElementById("policyModal");
+    document.getElementById("openPolicyBtn").onclick = () => policyModal.classList.add("open");
+    document.getElementById("closePolicyBtn").onclick = () => policyModal.classList.remove("open");
+    policyModal.onclick = (e) => { if (e.target === policyModal) policyModal.classList.remove("open"); };
+
+    updateOpenStatus();
+    setInterval(updateOpenStatus, 60000);
+    renderMenu();
+    renderOlancho();
+    renderCart();
+  </script>
+</body>
+</html>
